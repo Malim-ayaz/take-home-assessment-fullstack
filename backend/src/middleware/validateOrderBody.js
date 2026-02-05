@@ -7,6 +7,43 @@
  * If valid, call next().
  */
 function validateOrderBody(req, res, next) {
+  const { items } = req.body;
+
+  // Check if items array exists
+  if (!items) {
+    return res.status(400).json({ error: 'items array is required' });
+  }
+
+  // Check if items is an array
+  if (!Array.isArray(items)) {
+    return res.status(400).json({ error: 'items must be an array' });
+  }
+
+  // Check if items array is not empty
+  if (items.length === 0) {
+    return res.status(400).json({ error: 'items array cannot be empty' });
+  }
+
+  // Validate each item
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+
+    // Check if productId exists and is a non-empty string
+    if (!item.productId || typeof item.productId !== 'string' || item.productId.trim() === '') {
+      return res.status(400).json({ 
+        error: `items[${i}].productId must be a non-empty string` 
+      });
+    }
+
+    // Check if quantity exists and is a positive integer
+    if (typeof item.quantity !== 'number' || !Number.isInteger(item.quantity) || item.quantity <= 0) {
+      return res.status(400).json({ 
+        error: `items[${i}].quantity must be a positive integer` 
+      });
+    }
+  }
+
+  // All validations passed
   next();
 }
 
